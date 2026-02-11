@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="ar">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>ZADAK - Smart Grocery & Meal Planner</title>
+    <meta name="description" content="ZADAK - Your smart grocery and meal planner with AI recipes and product search.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+    <div class="app-container lang-ar">
+        <!-- Header -->
+        <div class="header">
+            <h1 class="app-name" data-en="ZADAK" data-ar="زادك">زادك</h1>
+            <button id="lang-toggle-button" class="lang-toggle-button" aria-label="Change Language">🌐</button>
+        </div>
+
+        <!-- ===== HOME SCREEN ===== -->
+        <div id="home-screen" class="screen-section active">
+            <h2 id="dynamic-greeting" class="greeting">مرحبا!</h2>
+            <div class="donut-chart-container">
+                <svg class="donut-chart-svg" viewBox="0 0 100 100">
+                    <circle cx="50" cy="50" r="40" fill="none" stroke="#e0e0e0" stroke-width="15"></circle>
+                    <g id="donut-segments-group"></g>
+                </svg>
+                <button class="donut-center-button" onclick="showScreen('meal-planner-screen')"
+                    aria-label="Add Meal">+</button>
+                <span id="breakfast-label-box" class="meal-label-box" data-en="Breakfast" data-ar="فطور">فطور</span>
+                <span id="lunch-label-box" class="meal-label-box" data-en="Lunch" data-ar="غداء">غداء</span>
+                <span id="dinner-label-box" class="meal-label-box" data-en="Dinner" data-ar="عشاء">عشاء</span>
+            </div>
+            <h3 class="section-title" data-en="I Had" data-ar="أكلت">أكلت</h3>
+            <div class="i-had-meals-container">
+                <div class="i-had-meal-box">
+                    <label class="checkbox-container">
+                        <input type="checkbox" onchange="handleMealCheckbox('breakfast', this)">
+                        <span class="checkmark"></span>
+                        <span class="meal-name" data-en="Breakfast" data-ar="فطور">فطور</span>
+                    </label>
+                </div>
+                <div class="i-had-meal-box">
+                    <label class="checkbox-container">
+                        <input type="checkbox" onchange="handleMealCheckbox('lunch', this)">
+                        <span class="checkmark"></span>
+                        <span class="meal-name" data-en="Lunch" data-ar="غداء">غداء</span>
+                    </label>
+                </div>
+                <div class="i-had-meal-box">
+                    <label class="checkbox-container">
+                        <input type="checkbox" onchange="handleMealCheckbox('dinner', this)">
+                        <span class="checkmark"></span>
+                        <span class="meal-name" data-en="Dinner" data-ar="عشاء">عشاء</span>
+                    </label>
+                </div>
+            </div>
+        </div>
+
+        <!-- ===== MEAL PLANNER SCREEN ===== -->
+        <div id="meal-planner-screen" class="screen-section">
+            <h2 class="section-title" data-en="Meal Planner" data-ar="مخطط الوجبات">مخطط الوجبات</h2>
+            <div class="card" onclick="showAddMealModal('planner')">
+                <span class="icon">📅</span>
+                <div class="card-content">
+                    <h3 data-en="Plan a Meal" data-ar="خطط لوجبة">خطط لوجبة</h3>
+                    <p data-en="Add a meal to your weekly plan" data-ar="أضف وجبة إلى خطتك الأسبوعية">أضف وجبة إلى خطتك
+                        الأسبوعية</p>
+                </div>
+            </div>
+            <button id="add-new-meal-planner-button" class="button" data-en="+ Add New Meal"
+                data-ar="+ إضافة وجبة جديدة">+ إضافة وجبة جديدة</button>
+        </div>
+
+        <!-- ===== MY MEALS SCREEN ===== -->
+        <div id="my-meals-screen" class="screen-section">
+            <h2 class="section-title" data-en="My Meals" data-ar="وجباتي">وجباتي</h2>
+            <div id="my-meals-list">
+                <p id="no-meals-message" data-en="No meals added yet. Start by adding one!"
+                    data-ar="لم تتم إضافة وجبات بعد. ابدأ بإضافة واحدة!">لم تتم إضافة وجبات بعد. ابدأ بإضافة واحدة!</p>
+            </div>
+            <button id="add-my-meal-button" class="button" data-en="+ Add New Meal" data-ar="+ إضافة وجبة جديدة">+ إضافة
+                وجبة جديدة</button>
+            <div class="wishlisted-meals-section">
+                <h3 class="section-title" data-en="🌟 Wishlist" data-ar="🌟 قائمة الأمنيات">🌟 قائمة الأمنيات</h3>
+                <div id="wishlisted-meals-list"></div>
+            </div>
+        </div>
+
+        <!-- ===== EXPLORE RECIPE SCREEN ===== -->
+        <div id="explore-recipe-screen" class="screen-section">
+            <h2 class="section-title" data-en="Explore Recipe (AI)" data-ar="استكشف وصفة (ذكاء اصطناعي)">استكشف وصفة
+                (ذكاء اصطناعي)</h2>
+            <div class="search-container">
+                <input type="text" id="ai-meal-search-input" class="modal-input"
+                    data-en-placeholder="e.g., Chicken Biryani" data-ar-placeholder="مثال: برياني دجاج"
+                    placeholder="مثال: برياني دجاج">
+                <button class="button" onclick="generateAIRecipe()" data-en="Generate" data-ar="توليد">توليد</button>
+            </div>
+            <div class="recipe-header-controls">
+                <div class="toggle-switch-container">
+                    <span class="toggle-label" data-en="Diet Mode" data-ar="وضع الحمية">وضع الحمية</span>
+                    <label class="switch">
+                        <input type="checkbox" id="diet-mode-toggle">
+                        <span class="slider"></span>
+                    </label>
+                </div>
+            </div>
+            <div id="ai-recipe-loading-spinner" class="loading-spinner"></div>
+            <p id="ai-recipe-error" style="display:none;color:#e74c3c;text-align:center;font-size:14px;"></p>
+            <div id="ai-recipe-display" class="ai-recipe-display" style="display:none;">
+                <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;">
+                    <h3 id="ai-recipe-title"></h3>
+                    <button id="wishlist-recipe-button" class="wishlist-button" onclick="addRecipeToWishlist()"
+                        aria-label="Add to Wishlist">🤍</button>
+                </div>
+                <h4 data-en="Ingredients:" data-ar="المكونات:">المكونات:</h4>
+                <ul id="ai-recipe-ingredients-list"></ul>
+                <h4 data-en="Instructions:" data-ar="التعليمات:">التعليمات:</h4>
+                <ol id="ai-recipe-instructions-list"></ol>
+            </div>
+        </div>
+
+        <!-- ===== GROCERY LIST SCREEN ===== -->
+        <div id="grocery-list-screen" class="screen-section">
+            <div class="content-wrapper">
+                <h2 class="section-title" data-en="Grocery List" data-ar="قائمة المشتريات">قائمة المشتريات</h2>
+                <div id="grocery-items-list"></div>
+                <button id="add-new-grocery-item-button" class="button" data-en="+ Add Grocery Item"
+                    data-ar="+ إضافة عنصر">+ إضافة عنصر</button>
+            </div>
+        </div>
+
+        <!-- ===== SETTINGS SCREEN ===== -->
+        <div id="settings-screen" class="screen-section">
+            <div class="content-wrapper">
+                <h2 class="section-title" data-en="Settings" data-ar="الإعدادات">الإعدادات</h2>
+                <div class="settings-option">
+                    <h4 data-en="Your Name" data-ar="اسمك">اسمك</h4>
+                    <input type="text" id="user-name-input" class="modal-input" data-en-placeholder="Enter your name"
+                        data-ar-placeholder="أدخل اسمك" placeholder="أدخل اسمك">
+                </div>
+                <div class="settings-option">
+                    <h4 data-en="Meal Chart Colors" data-ar="ألوان مخطط الوجبات">ألوان مخطط الوجبات</h4>
+                    <div class="color-picker-group">
+                        <label data-en="Breakfast" data-ar="فطور">فطور</label>
+                        <input type="color" id="breakfast-color-picker" value="#A7FFEB">
+                    </div>
+                    <div class="color-picker-group">
+                        <label data-en="Lunch" data-ar="غداء">غداء</label>
+                        <input type="color" id="lunch-color-picker" value="#FFDA82">
+                    </div>
+                    <div class="color-picker-group">
+                        <label data-en="Dinner" data-ar="عشاء">عشاء</label>
+                        <input type="color" id="dinner-color-picker" value="#FF8A80">
+                    </div>
+                </div>
+                <div class="settings-option">
+                    <div class="settings-option-toggle">
+                        <h4 data-en="Dark Theme" data-ar="الوضع الداكن">الوضع الداكن</h4>
+                        <div class="toggle-switch-container">
+                            <label class="switch">
+                                <input type="checkbox" id="theme-toggle">
+                                <span class="slider"></span>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+                <div class="settings-option">
+                    <h4 data-en="Donut Chart Opacity" data-ar="شفافية المخطط الدائري">شفافية المخطط الدائري</h4>
+                    <input type="range" id="donut-opacity-slider" min="10" max="100" value="100" style="width:100%;">
+                    <span id="donut-opacity-value">100%</span>
+                </div>
+                <button class="button" onclick="saveSettings()" data-en="Save Settings" data-ar="حفظ الإعدادات">حفظ
+                    الإعدادات</button>
+            </div>
+        </div>
+
+        <!-- ===== NAVIGATION BAR ===== -->
+        <nav class="nav-bar">
+            <a href="#home-screen" class="nav-button active" onclick="event.preventDefault();showScreen('home-screen')">
+                <span class="nav-icon">🏠</span>
+                <span data-en="Home" data-ar="الرئيسية">الرئيسية</span>
+            </a>
+            <a href="#meal-planner-screen" class="nav-button"
+                onclick="event.preventDefault();showScreen('meal-planner-screen')">
+                <span class="nav-icon">📅</span>
+                <span data-en="Planner" data-ar="المخطط">المخطط</span>
+            </a>
+            <a href="#my-meals-screen" class="nav-button"
+                onclick="event.preventDefault();showScreen('my-meals-screen')">
+                <span class="nav-icon">🍽️</span>
+                <span data-en="My Meals" data-ar="وجباتي">وجباتي</span>
+            </a>
+            <a href="#explore-recipe-screen" class="nav-button"
+                onclick="event.preventDefault();showScreen('explore-recipe-screen')">
+                <span class="nav-icon">🤖</span>
+                <span data-en="AI Recipe" data-ar="وصفة AI">وصفة AI</span>
+            </a>
+            <a href="#grocery-list-screen" class="nav-button"
+                onclick="event.preventDefault();showScreen('grocery-list-screen')">
+                <span class="nav-icon">🛒</span>
+                <span data-en="Grocery" data-ar="مشتريات">مشتريات</span>
+            </a>
+            <a href="#settings-screen" class="nav-button"
+                onclick="event.preventDefault();showScreen('settings-screen')">
+                <span class="nav-icon">⚙️</span>
+                <span data-en="Settings" data-ar="إعدادات">إعدادات</span>
+            </a>
+        </nav>
+
+        <!-- ===== MODALS ===== -->
+
+        <!-- Language Modal -->
+        <div id="lang-modal" class="modal-overlay">
+            <div class="modal-content">
+                <h3 data-en="Choose Language" data-ar="اختر اللغة">اختر اللغة</h3>
+                <div class="modal-buttons">
+                    <button class="modal-button lang-en-choice" onclick="setLanguage('en')">English</button>
+                    <button class="modal-button lang-ar-choice" onclick="setLanguage('ar')">العربية</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Message Modal -->
+        <div id="message-modal" class="modal-overlay">
+            <div class="modal-content">
+                <h3 id="message-text"></h3>
+                <div class="modal-controls">
+                    <button class="button" onclick="hideMessage()" data-en="OK" data-ar="موافق">موافق</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Add Meal Modal -->
+        <div id="add-meal-modal" class="modal-overlay">
+            <div class="modal-content">
+                <h3 id="add-meal-title" data-en="Add New Meal" data-ar="إضافة وجبة جديدة">إضافة وجبة جديدة</h3>
+                <input type="text" id="meal-name-input" class="modal-input" data-en-placeholder="Meal name"
+                    data-ar-placeholder="اسم الوجبة" placeholder="اسم الوجبة">
+                <select id="meal-day-select" class="modal-input">
+                    <option value="" data-en="-- Select Day --" data-ar="-- اختر اليوم --">-- اختر اليوم --</option>
+                    <option value="Saturday" data-en="Saturday" data-ar="السبت">السبت</option>
+                    <option value="Sunday" data-en="Sunday" data-ar="الأحد">الأحد</option>
+                    <option value="Monday" data-en="Monday" data-ar="الاثنين">الاثنين</option>
+                    <option value="Tuesday" data-en="Tuesday" data-ar="الثلاثاء">الثلاثاء</option>
+                    <option value="Wednesday" data-en="Wednesday" data-ar="الأربعاء">الأربعاء</option>
+                    <option value="Thursday" data-en="Thursday" data-ar="الخميس">الخميس</option>
+                    <option value="Friday" data-en="Friday" data-ar="الجمعة">الجمعة</option>
+                </select>
+                <select id="meal-type-select" class="modal-input">
+                    <option value="" data-en="-- Select Meal Type --" data-ar="-- اختر نوع الوجبة --">-- اختر نوع الوجبة
+                        --</option>
+                    <option value="Breakfast" data-en="Breakfast" data-ar="فطور">فطور</option>
+                    <option value="Lunch" data-en="Lunch" data-ar="غداء">غداء</option>
+                    <option value="Dinner" data-en="Dinner" data-ar="عشاء">عشاء</option>
+                    <option value="Snack" data-en="Snack" data-ar="وجبة خفيفة">وجبة خفيفة</option>
+                </select>
+                <h4 data-en="Ingredients:" data-ar="المكونات:">المكونات:</h4>
+                <input type="text" id="ingredient-name-input" class="modal-input" data-en-placeholder="Ingredient name"
+                    data-ar-placeholder="اسم المكون" placeholder="اسم المكون">
+                <div class="quantity-input-group">
+                    <input type="number" id="ingredient-quantity-input" class="modal-input" data-en-placeholder="Qty"
+                        data-ar-placeholder="الكمية" placeholder="الكمية">
+                    <select id="ingredient-unit-select" class="modal-input unit-select">
+                        <option value="" data-en="Unit" data-ar="الوحدة">الوحدة</option>
+                        <option value="g" data-en="g" data-ar="جرام">جرام</option>
+                        <option value="kg" data-en="kg" data-ar="كجم">كجم</option>
+                        <option value="ml" data-en="ml" data-ar="مل">مل</option>
+                        <option value="L" data-en="L" data-ar="لتر">لتر</option>
+                        <option value="pcs" data-en="pcs" data-ar="قطع">قطع</option>
+                        <option value="tbsp" data-en="tbsp" data-ar="ملعقة كبيرة">ملعقة كبيرة</option>
+                        <option value="tsp" data-en="tsp" data-ar="ملعقة صغيرة">ملعقة صغيرة</option>
+                        <option value="cup" data-en="cup" data-ar="كوب">كوب</option>
+                    </select>
+                </div>
+                <button class="button" onclick="addIngredientToCurrentMeal()" data-en="+ Add Ingredient"
+                    data-ar="+ إضافة مكون">+ إضافة مكون</button>
+                <ul id="added-ingredients-list" class="ingredient-list"></ul>
+                <div class="modal-controls">
+                    <button class="button cancel" onclick="hideAddMealModal()" data-en="Cancel"
+                        data-ar="إلغاء">إلغاء</button>
+                    <button class="button add-meal-submit" onclick="finishAddingMeal()" data-en="Save Meal"
+                        data-ar="حفظ الوجبة">حفظ الوجبة</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Add Grocery Modal -->
+        <div id="add-grocery-modal" class="modal-overlay">
+            <div class="modal-content">
+                <h3 id="add-grocery-title" data-en="Add Grocery Item" data-ar="إضافة عنصر مشتريات">إضافة عنصر مشتريات
+                </h3>
+                <input type="text" id="grocery-item-name-input" class="modal-input" data-en-placeholder="Item name"
+                    data-ar-placeholder="اسم العنصر" placeholder="اسم العنصر">
+                <div class="quantity-input-group">
+                    <input type="number" id="grocery-quantity-input" class="modal-input" data-en-placeholder="Qty"
+                        data-ar-placeholder="الكمية" placeholder="الكمية">
+                    <select id="grocery-unit-select" class="modal-input unit-select">
+                        <option value="" data-en="Unit" data-ar="الوحدة">الوحدة</option>
+                        <option value="g" data-en="g" data-ar="جرام">جرام</option>
+                        <option value="kg" data-en="kg" data-ar="كجم">كجم</option>
+                        <option value="ml" data-en="ml" data-ar="مل">مل</option>
+                        <option value="L" data-en="L" data-ar="لتر">لتر</option>
+                        <option value="pcs" data-en="pcs" data-ar="قطع">قطع</option>
+                    </select>
+                </div>
+                <input type="number" id="grocery-price-input" class="modal-input" data-en-placeholder="Price (SAR)"
+                    data-ar-placeholder="السعر (ريال)" placeholder="السعر (ريال)">
+                <h4 data-en="Search Best Deals" data-ar="ابحث عن أفضل العروض">ابحث عن أفضل العروض</h4>
+                <div class="search-d4d-container">
+                    <input type="text" id="d4d-search-query-input" class="modal-input"
+                        data-en-placeholder="Product to search" data-ar-placeholder="المنتج للبحث"
+                        placeholder="المنتج للبحث">
+                    <select id="d4d-city-select" class="modal-input" style="flex:0 0 auto;width:auto;min-width:100px;">
+                        <option value="" data-en="City" data-ar="المدينة">المدينة</option>
+                        <option value="jeddah" data-en="Jeddah" data-ar="جدة">جدة</option>
+                        <option value="riyadh" data-en="Riyadh" data-ar="الرياض">الرياض</option>
+                        <option value="dammam" data-en="Dammam" data-ar="الدمام">الدمام</option>
+                        <option value="makkah" data-en="Makkah" data-ar="مكة">مكة</option>
+                        <option value="madinah" data-en="Madinah" data-ar="المدينة المنورة">المدينة المنورة</option>
+                    </select>
+                    <button class="button" onclick="searchD4DOnline()" data-en="Search" data-ar="بحث">بحث</button>
+                </div>
+                <div id="d4d-loading-spinner" class="loading-spinner"></div>
+                <p id="d4d-search-error" style="display:none;color:#e74c3c;text-align:center;font-size:14px;"></p>
+                <div id="d4d-search-results-list" class="d4d-search-results-list" style="display:none;"></div>
+                <div class="modal-controls">
+                    <button class="button cancel" onclick="hideAddGroceryModal()" data-en="Cancel"
+                        data-ar="إلغاء">إلغاء</button>
+                    <button class="button add-meal-submit" onclick="finishAddingGroceryItem()" data-en="Add Item"
+                        data-ar="إضافة العنصر">إضافة العنصر</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Meal Details Modal -->
+        <div id="meal-details-modal" class="modal-overlay">
+            <div class="modal-content">
+                <h3 id="meal-details-title"></h3>
+                <p id="meal-details-total-calories" class="total-calories"></p>
+                <h4 data-en="Ingredients:" data-ar="المكونات:">المكونات:</h4>
+                <ul id="meal-details-ingredients-list"></ul>
+                <h4 data-en="Instructions:" data-ar="التعليمات:">التعليمات:</h4>
+                <ol id="meal-details-instructions-list"></ol>
+                <div class="modal-controls">
+                    <button class="button" onclick="hideMealDetailsModal()" data-en="Close"
+                        data-ar="إغلاق">إغلاق</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="src/storage.js"></script>
+    <script src="src/app.js"></script>
+</body>
+
+</html>
